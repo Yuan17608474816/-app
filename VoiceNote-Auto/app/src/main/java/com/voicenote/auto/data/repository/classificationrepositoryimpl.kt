@@ -1,5 +1,9 @@
 package com.voicenote.auto.data.repository
 
+import com.voicenote.auto.core.config.AppConfig
+import com.voicenote.auto.core.logging.VLog
+import com.voicenote.auto.data.remote.llm.ClassifyLlmResult
+import com.voicenote.auto.data.remote.llm.LlmApiClient
 import com.voicenote.auto.domain.model.AppResult
 import com.voicenote.auto.domain.model.AppError
 import com.voicenote.auto.domain.model.Category
@@ -10,23 +14,43 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ClassificationRepositoryImpl @Inject constructor() : ClassificationRepository {
+class ClassificationRepositoryImpl @Inject constructor(
+    private val llmApiClient: LlmApiClient,
+    private val appConfig: AppConfig
+) : ClassificationRepository {
 
     override suspend fun classify(text: String): AppResult<ClassifyResult> {
-        // TODO: Call LLM API for classification
-        // Placeholder: keyword-based classification
-        val category = classifyByKeywords(text)
-        val coreTopic = extractCoreTopic(text)
-        val suggestedFormats = getSuggestedFormats(category)
+        val llmResult = llmApiClient.classify(text)
 
-        return AppResult.Success(
-            ClassifyResult(
-                category = category,
-                confidence = 0.85f,
-                coreTopic = coreTopic,
-                suggestedDocFormats = suggestedFormats
+        return if (llmResult.isSuccess) {
+            val result = llmResult.getOrThrow()
+            val category = Category.fromName(result.category)
+            VLog.i("ClassifyRepo") {
+                "LLM classified: ${result.category} (${(result.confidence * 100).toInt()}%) topic: ${result.coreTopic}"
+            }
+            AppResult.Success(
+                ClassifyResult(
+                    category = category,
+                    confidence = result.confidence,
+                    coreTopic = result.coreTopic.take(10),
+                    suggestedDocFormats = getSuggestedFormats(category)
+                )
             )
-        )
+        } else {
+            VLog.w("ClassifyRepo") {
+                "LLM classification failed, falling back to keywords: ${llmResult.exceptionOrNull()?.message}"
+            }
+            val category = classifyByKeywords(text)
+            val coreTopic = extractCoreTopic(text)
+            AppResult.Success(
+                ClassifyResult(
+                    category = category,
+                    confidence = 0.6f,
+                    coreTopic = coreTopic,
+                    suggestedDocFormats = getSuggestedFormats(category)
+                )
+            )
+        }
     }
 
     override suspend fun reclassify(
@@ -45,10 +69,11 @@ class ClassificationRepositoryImpl @Inject constructor() : ClassificationReposit
     }
 
     override suspend fun setConfidenceThreshold(threshold: Float) {
-        // TODO: Persist to AppConfig
+        appConfig.classificationConfidenceThreshold = threshold
     }
 
-    override suspend fun getConfidenceThreshold(): Float = 0.7f
+    override suspend fun getConfidenceThreshold(): Float =
+        appConfig.classificationConfidenceThreshold
 
     private fun classifyByKeywords(text: String): Category {
         return Category.entries
@@ -61,7 +86,6 @@ class ClassificationRepositoryImpl @Inject constructor() : ClassificationReposit
     }
 
     private fun extractCoreTopic(text: String): String {
-        // TODO: Use LLM to extract ≤10 char summary
         val firstLine = text.lines().firstOrNull()?.trim() ?: "未命名"
         return firstLine.take(10)
     }

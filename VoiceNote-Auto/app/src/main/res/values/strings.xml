@@ -4,6 +4,11 @@
     <string name="notification_channel_result">处理结果</string>
     <string name="notification_channel_error">处理异常</string>
 
+    <!-- Navigation -->
+    <string name="nav_home">首页</string>
+    <string name="nav_history">历史</string>
+    <string name="nav_settings">设置</string>
+
     <!-- Task Status -->
     <string name="status_pending">等待处理</string>
     <string name="status_transcribing">正在转写</string>
@@ -20,6 +25,34 @@
     <string name="category_inspiration">个人灵感</string>
     <string name="category_other">其他</string>
 
+    <!-- Home Screen -->
+    <string name="home_title">VoiceNote</string>
+    <string name="home_subtitle">录音自动转文字，智能分类生成文档</string>
+    <string name="home_empty_title">还没有处理任务</string>
+    <string name="home_empty_subtitle">录音文件放入手机后将自动检测处理</string>
+    <string name="home_processing">正在处理 %d 个任务…</string>
+    <string name="home_pending_confirm">⚠️ 待确认分类</string>
+
+    <!-- History Screen -->
+    <string name="history_title">历史记录</string>
+    <string name="history_empty">暂无记录</string>
+    <string name="history_count">共 %d 条记录</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">设置</string>
+    <string name="settings_stt_engine">语音转写引擎</string>
+    <string name="settings_llm">AI 分类 (LLM)</string>
+    <string name="settings_storage">存储</string>
+    <string name="settings_cloud">云盘备份</string>
+    <string name="settings_notification">通知</string>
+    <string name="settings_classification">分类</string>
+
+    <!-- Detail Screen -->
+    <string name="detail_title">任务详情</string>
+    <string name="detail_confirm_delete">确认删除</string>
+    <string name="detail_delete_message">确定要删除这个任务吗？此操作不可撤销。</string>
+    <string name="detail_classify_confirm">⚠️ 分类待确认</string>
+
     <!-- Errors -->
     <string name="error_stt_unavailable">语音转写引擎不可用</string>
     <string name="error_stt_failed">语音转写失败</string>
@@ -31,6 +64,7 @@
     <string name="error_timeout">请求超时</string>
     <string name="error_storage_full">存储空间不足</string>
     <string name="error_permission_denied">权限被拒绝</string>
+    <string name="error_permission_required">部分功能需要权限才能正常使用</string>
 
     <!-- Actions -->
     <string name="action_retry">重试</string>
@@ -39,4 +73,7 @@
     <string name="action_delete">删除</string>
     <string name="action_open">打开</string>
     <string name="action_share">分享</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_grant_permission">授予权限以开始监听</string>
+    <string name="action_back">返回</string>
 </resources>

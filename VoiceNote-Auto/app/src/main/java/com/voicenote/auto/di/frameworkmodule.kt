@@ -24,20 +24,15 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object FrameworkModule {
 
-    // ===== STT Engines =====
-
     @Provides
     @Singleton
     fun provideSttEngineRegistry(
-        // All SttEngine implementations are collected via @IntoSet
         engines: Set<@JvmSuppressWildcards SttEngine>
     ): SttEngineRegistry {
         val registry = SttEngineRegistry()
         engines.forEach { registry.register(it) }
         return registry
     }
-
-    // ===== Document Generators =====
 
     @Provides
     @Singleton
@@ -50,33 +45,57 @@ object FrameworkModule {
     }
 }
 
-/**
- * Separate module for STT engine bindings.
- * Each engine is provided as a Set element for registry consumption.
- */
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class SttEngineModule {
+object SttEngineModule {
 
-    companion object {
-        // Placeholder — each engine will have its own @Provides @IntoSet method
-        // Example:
-        // @Provides @IntoSet @Singleton
-        // fun provideWhisperEngine(impl: WhisperEngine): SttEngine = impl
-    }
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideWhisperEngine(impl: WhisperEngine): SttEngine = impl
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideXfyunEngine(impl: XfyunEngine): SttEngine = impl
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideTongyiEngine(impl: TongyiEngine): SttEngine = impl
 }
 
-/**
- * Separate module for document generator bindings.
- */
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class DocGeneratorModule {
+object DocGeneratorModule {
 
-    companion object {
-        // Placeholder — each generator will have its own @Provides @IntoSet method
-        // Example:
-        // @Provides @IntoSet @Singleton
-        // fun provideWordGenerator(impl: WordGenerator): DocumentGenerator = impl
-    }
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideWordGenerator(impl: WordGenerator): DocumentGenerator = impl
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideXmindGenerator(impl: XmindGenerator): DocumentGenerator = impl
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideAnkiGenerator(impl: AnkiGenerator): DocumentGenerator = impl
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideTodoGenerator(impl: TodoGenerator): DocumentGenerator = impl
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideInsightSummaryGenerator(impl: InsightSummaryGenerator): DocumentGenerator = impl
+
+    @Provides
+    @IntoSet
+    @Singleton
+    fun provideActionItemsGenerator(impl: ActionItemsGenerator): DocumentGenerator = impl
 }
